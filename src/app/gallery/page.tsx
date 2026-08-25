@@ -1,65 +1,28 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import { Camera, Maximize2, Tag, Filter } from 'lucide-react';
-import { GalleryItem } from '@/types';
+import { Camera, Maximize2 } from 'lucide-react';
 import Lightbox from '@/components/ui/Lightbox';
-import { Skeleton } from '@/components/ui/Skeleton';
-
 import { DEFAULT_GALLERY_IMAGES } from '@/lib/default-gallery';
 
 const CATEGORIES = ['All', 'Mehendi & Mayun', 'Baraat & Nikkah', 'Walima', 'Bridal & Couple Portraits', 'Details & Heritage'];
 
+// Cast to any so GalleryItem type is not needed for static data
+const ALL_IMAGES: any[] = DEFAULT_GALLERY_IMAGES;
+
 export default function GalleryPage() {
-  const [items, setItems] = useState<GalleryItem[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  useEffect(() => {
-    async function fetchGallery() {
-      setLoading(true);
-      try {
-        const url = activeCategory === 'All' ? '/api/gallery' : `/api/gallery?category=${encodeURIComponent(activeCategory)}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        const data = await res.json();
-        let fetchedImages = data.images || [];
-
-        // Double fallback for client-side rendering
-        if (!fetchedImages || fetchedImages.length === 0) {
-          fetchedImages = DEFAULT_GALLERY_IMAGES.filter((img) => {
-            if (activeCategory && activeCategory !== 'All') {
-              return (
-                img.category === activeCategory ||
-                img.category.includes(activeCategory) ||
-                activeCategory.includes(img.category)
-              );
-            }
-            return true;
-          });
-        }
-        setItems(fetchedImages);
-      } catch (err) {
-        console.error('Failed to fetch gallery:', err);
-        const fallback = DEFAULT_GALLERY_IMAGES.filter((img) => {
-          if (activeCategory && activeCategory !== 'All') {
-            return (
-              img.category === activeCategory ||
-              img.category.includes(activeCategory) ||
-              activeCategory.includes(img.category)
-            );
-          }
-          return true;
-        });
-        setItems(fallback);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchGallery();
-  }, [activeCategory]);
+  const items = activeCategory === 'All'
+    ? ALL_IMAGES
+    : ALL_IMAGES.filter((img) =>
+        img.category === activeCategory ||
+        img.category.includes(activeCategory) ||
+        activeCategory.includes(img.category)
+      );
 
   const handleOpenLightbox = (idx: number) => {
     setCurrentIndex(idx);
@@ -99,14 +62,8 @@ export default function GalleryPage() {
           ))}
         </div>
 
-        {/* Grid Masonry Display */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <Skeleton key={i} className="h-96 w-full" />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
+        {/* Masonry Grid */}
+        {items.length === 0 ? (
           <div className="text-center py-20 bg-brand-charcoal rounded-2xl border border-gray-800 space-y-3">
             <Camera className="w-10 h-10 text-brand-gold mx-auto opacity-50" />
             <h3 className="text-lg text-white font-serif">No Photographs Found</h3>
@@ -124,7 +81,7 @@ export default function GalleryPage() {
                   src={item.imageUrl}
                   alt={item.title}
                   width={800}
-                  height={ item.aspectRatio === 'landscape' ? 600 : 1000 }
+                  height={item.aspectRatio === 'landscape' ? 600 : 1000}
                   className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
 
