@@ -7,6 +7,8 @@ import { GalleryItem } from '@/types';
 import Lightbox from '@/components/ui/Lightbox';
 import { Skeleton } from '@/components/ui/Skeleton';
 
+import { DEFAULT_GALLERY_IMAGES } from '@/lib/default-gallery';
+
 const CATEGORIES = ['All', 'Mehendi & Mayun', 'Baraat & Nikkah', 'Walima', 'Bridal & Couple Portraits', 'Details & Heritage'];
 
 export default function GalleryPage() {
@@ -23,9 +25,35 @@ export default function GalleryPage() {
         const url = activeCategory === 'All' ? '/api/gallery' : `/api/gallery?category=${encodeURIComponent(activeCategory)}`;
         const res = await fetch(url);
         const data = await res.json();
-        setItems(data.images || []);
+        let fetchedImages = data.images || [];
+
+        // Double fallback for client-side rendering
+        if (!fetchedImages || fetchedImages.length === 0) {
+          fetchedImages = DEFAULT_GALLERY_IMAGES.filter((img) => {
+            if (activeCategory && activeCategory !== 'All') {
+              return (
+                img.category === activeCategory ||
+                img.category.includes(activeCategory) ||
+                activeCategory.includes(img.category)
+              );
+            }
+            return true;
+          });
+        }
+        setItems(fetchedImages);
       } catch (err) {
         console.error('Failed to fetch gallery:', err);
+        const fallback = DEFAULT_GALLERY_IMAGES.filter((img) => {
+          if (activeCategory && activeCategory !== 'All') {
+            return (
+              img.category === activeCategory ||
+              img.category.includes(activeCategory) ||
+              activeCategory.includes(img.category)
+            );
+          }
+          return true;
+        });
+        setItems(fallback);
       } finally {
         setLoading(false);
       }
