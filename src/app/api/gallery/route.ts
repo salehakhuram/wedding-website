@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { verifyJWT } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { DEFAULT_GALLERY_IMAGES } from '@/lib/default-gallery';
 
 export async function GET(request: Request) {
   try {
@@ -17,14 +18,36 @@ export async function GET(request: Request) {
       where.featured = true;
     }
 
-    const images = await prisma.galleryImage.findMany({
-      where,
-      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-    });
+    let images: any[] = [];
+    try {
+      images = await prisma.galleryImage.findMany({
+        where,
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+      });
+    } catch (e) {
+      images = [];
+    }
+
+    // Fallback if database is empty on serverless deployment
+    if (!images || images.length === 0) {
+      images = DEFAULT_GALLERY_IMAGES.filter((img) => {
+        if (category && category !== 'All') {
+          return (
+            img.category === category ||
+            img.category.includes(category) ||
+            category.includes(img.category)
+          );
+        }
+        if (featured === 'true') {
+          return img.featured;
+        }
+        return true;
+      });
+    }
 
     return NextResponse.json({ images });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch gallery images' }, { status: 500 });
+    return NextResponse.json({ images: DEFAULT_GALLERY_IMAGES });
   }
 }
 

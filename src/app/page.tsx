@@ -6,6 +6,7 @@ import Testimonials from '@/components/home/Testimonials';
 import InstagramFeed from '@/components/home/InstagramFeed';
 import CtaBanner from '@/components/home/CtaBanner';
 import { prisma } from '@/lib/db';
+import { DEFAULT_GALLERY_IMAGES } from '@/lib/default-gallery';
 
 export const revalidate = 60; // Refresh every 60 seconds
 
@@ -14,10 +15,11 @@ async function getFeaturedImages() {
     const images = await prisma.galleryImage.findMany({
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
     });
-    return images;
+    if (images && images.length > 0) return images;
+    return DEFAULT_GALLERY_IMAGES;
   } catch (error) {
     console.error('Error loading gallery images:', error);
-    return [];
+    return DEFAULT_GALLERY_IMAGES;
   }
 }
 
