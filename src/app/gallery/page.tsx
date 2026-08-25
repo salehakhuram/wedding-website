@@ -23,7 +23,7 @@ export default function GalleryPage() {
       setLoading(true);
       try {
         const url = activeCategory === 'All' ? '/api/gallery' : `/api/gallery?category=${encodeURIComponent(activeCategory)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
         let fetchedImages = data.images || [];
 

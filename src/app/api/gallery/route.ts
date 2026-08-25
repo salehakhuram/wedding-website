@@ -4,6 +4,9 @@ import { verifyJWT } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { DEFAULT_GALLERY_IMAGES } from '@/lib/default-gallery';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
