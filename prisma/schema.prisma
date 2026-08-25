@@ -1,0 +1,114 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Booking {
+  id            String   @id @default(uuid())
+  bookingRef    String   @unique
+  clientName    String
+  clientEmail   String
+  clientPhone   String
+  eventDate     String   // Formatted as YYYY-MM-DD
+  eventType     String   // e.g. "Wedding", "Pre-Wedding", "Mehendi", "Baraat", "Walima", "Portraits"
+  location      String
+  packageName   String
+  addOns        String   // JSON string of selected add-ons
+  budgetRange   String
+  message       String?
+  status        String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  totalAmount   Float    @default(0.0)
+  depositAmount Float    @default(0.0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model GalleryImage {
+  id           String   @id @default(uuid())
+  title        String
+  category     String   // Mehendi, Baraat, Walima, Pre-Wedding, Portraits, Editorial
+  imageUrl     String
+  aspectRatio  String   @default("portrait") // portrait, landscape, square
+  featured     Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  photographer String   @default("AURA Lead Team")
+  createdAt    DateTime @default(now())
+}
+
+model Inquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("UNREAD") // UNREAD, READ, REPLIED
+  createdAt DateTime @default(now())
+}
+
+model Package {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  tagline     String
+  price       Float
+  deposit     Float
+  duration    String
+  photosCount String
+  includes    String   // JSON array of strings
+  popular     Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  category    String
+  author      String   @default("AURA Team")
+  coverImage  String
+  readTime    String   @default("5 min read")
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ClientGallery {
+  id          String        @id @default(uuid())
+  passcode    String        @unique
+  clientName  String
+  coupleNames String
+  eventDate   String
+  coverImage  String
+  createdAt   DateTime      @default(now())
+  photos      ClientPhoto[]
+}
+
+model ClientPhoto {
+  id              String        @id @default(uuid())
+  clientGalleryId String
+  clientGallery   ClientGallery @relation(fields: [clientGalleryId], references: [id], onDelete: Cascade)
+  imageUrl        String
+  title           String
+  isFavorite      Boolean       @default(false)
+  sortOrder       Int           @default(0)
+  createdAt       DateTime      @default(now())
+}
