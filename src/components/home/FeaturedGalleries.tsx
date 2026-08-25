@@ -21,7 +21,12 @@ export default function FeaturedGalleries({ initialItems }: FeaturedProps) {
   const filteredItems =
     activeCategory === 'All'
       ? initialItems
-      : initialItems.filter((item) => item.category === activeCategory);
+      : initialItems.filter(
+          (item) =>
+            item.category === activeCategory ||
+            item.category.includes(activeCategory) ||
+            activeCategory.includes(item.category)
+        );
 
   const handleOpenLightbox = (index: number) => {
     setCurrentIndex(index);
